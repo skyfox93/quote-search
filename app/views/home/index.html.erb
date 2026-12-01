@@ -1,37 +1,28 @@
 <article class="post">
   <header class="post__header">
-    <h1 class="post__title">Searching Star Trek: from keyword search to agentic AI</h1>
+    <h1 class="post__title"> Making documents searchable: from keyword search to agentic AI</h1>
     <p class="post__dek">
-      Three different ways of building a search tool with rankings: traditional keyword queries using a dictionary,
-      RAG (an embedding-assisted answer), and agentic AI.
+      Using star trek to demonstrate how to index documents so they can found easily. 
     </p>
   </header>
 
   <p>
-    This tool uses real Star Trek episode scripts to demonstrate common implementations of document search:
-    standard keyword search; an embedding-driven semantic search with an AI summary
-    (called Retrieval-Augmented Generation, or RAG); and finally, an agentic AI with the ability to query the
-    database itself.
-  </p>
-
-
-  <nav class="post__toc" aria-label="In this post">
+    I built both a traditional, and AI agent search of Star Trek episode transcripts. This tool is inspired by my conversations with my father. Do I remember what happened in that episode where Nog trades the captains desk away to try to get a baseball card? Which episode is the one where data dies? Wait, he dies more than once? Now, with AI, the answer is at our fingertips.
+    Anyway, try out one of the three demos
     <ol>
-      <li><a href="#level-1">Level 1: Keyword search with a dictionary</a></li>
-      <li><a href="#level-2">Level 2: RAG with an AI summary</a></li>
-      <li><a href="#level-3">Level 3: An agent with a SQL tool</a></li>
-      <li><a href="#takeaways">So which one should you use?</a></li>
+      <li><a href="#level-1"> Find a Quote: Using Postgres FullText search</a></li>
+      <li><a href="#level-2"> Search by meaning: Indexed Embeddings in a Vector Database</a></li>
+      <li><a href="#level-3"> Agentic AI: An agent with database access that can write complex queries</a></li>
     </ol>
   </nav>
 
-  <section class="post__section" id="level-1" aria-labelledby="level-1-title">
-    <p class="post__eyebrow">Level 1</p>
-    <h2 id="level-1-title" class="level__title">Keyword search with a dictionary</h2>
+  <section class="post__section" id="level-1">
+    <p class="post__eyebrow"> Keyword Search </p>
     <div class="demo">
       <%= render "dialogues/demo", home: true %>
     </div>
-
-    <h3 class="how-it-works">How it works</h3>
+    <div class="how-it-works">
+    <h3 >How it works</h3>
     <p>
       Postgres has support for Google-like search syntax built in through <code>websearch_to_tsquery</code>. It
       requires adding a column to your database which compares individual words against a dictionary to standardize
@@ -57,37 +48,29 @@ ORDER BY rank DESC;</code></pre>
     <p>
       <strong>Downsides:</strong> you have to know the phrase used in the actual text.
     </p>
+    </div>
   </section>
 
-  <section class="post__section" id="level-2" aria-labelledby="level-2-title">
-    <p class="post__eyebrow">Level 2</p>
-    <h2 id="level-2-title" class="level__title">RAG: retrieval with an AI summary</h2>
+  <section class="post__section" id="level-2">
+    <p class="post__eyebrow"> Embedding Search </p>
     <div class="demo">
       <%= render "episode_texts/demo", home: true %>
     </div>
-
-    <h3 class="how-it-works">How it works</h3>
+    <div class="how-it-works">
+    <h3 >How it works</h3>
     <p>
-      Searching by meaning starts with embeddings, numerical representations of what a term “means”. Or more
-      precisely, its distance from other words in 1,536 dimensions (not labeled or known dimensions, but
-      distinctions the model learned to make in its training). Semantic search involves comparing the query
+      Searching by meaning starts with building a index embeddings, numerical representations of what a paragraph “means”. A search then embeds the query and asks for its nearest neighbors.
+      This "meaning" isn't one a human can understand -  its a position in a dimensional space of roughly 1500 dimensions the model "learned" during its training. Semantic search involves comparing the query
       embedding with the embedding of a short passage from the text, and seeing how similar the topic or “meaning”
       of that text is. The embedding for “swimming” would be more similar to “beach” than to “dessert”, for
-      example. The model has learned this by association: which words commonly pair together.
+      example. 
     </p>
     <p>
-      To create the document embeddings in the example below, I split each transcript into scenes, cutting wherever
-      the script names a new location (<code>[Bridge]</code>, <code>[Ten Forward]</code>), generated an embedding for
-      each scene, and stored them in a vector database. That's
-      <%= number_with_delimiter(@stats[:chunks]) %> scenes so far (<%= @indexed_series.to_sentence.presence || "none yet" %>).
-      A search embeds the query and asks for its nearest neighbors.
+      To create the document embeddings in the example below, I split each transcript by scene, embedding each scene and storing it in a vector database. 
+      The database currently contains: <%= number_with_delimiter(@stats[:chunks]) %> scenes.
     </p>
     <p class="footnote">
-      My first version cut every 2,000 characters, overlapping each chunk with the last so a conversation split
-      at a boundary would still appear whole in one of them. That's the usual default in RAG tutorials, but it
-      ignores the script's own structure. A scene is the unit people actually describe (“the scene where…”):
-      one place, one set of characters, one beat of plot. Very short scenes are merged into the next one, and
-      the few over 3,000 characters are split on line breaks.
+      My first version split every 2,000 characters,but breaks scenes apart arbitrarily. I rewrote to embed and entire scene. Only scenes that are exceed a length limit are split. 
     </p>
 <pre class="code"><code>SELECT episode_text_id, content, embedding &lt;=&gt; $1 AS distance
 FROM episode_chunks
@@ -105,16 +88,16 @@ LIMIT 40;</code></pre>
       not be answerable with a single query, and when it comes to counting or answering numerical questions, text
       snippets are completely the wrong tool. Which brings us to our next “level-up” in sophistication…
     </p>
+  </div>
   </section>
 
   <section class="post__section" id="level-3" aria-labelledby="level-3-title">
-    <p class="post__eyebrow">Level 3</p>
-    <h2 id="level-3-title" class="level__title">An AI agent with a SQL tool</h2>
+    <p class="post__eyebrow">An AI agent with a SQL tool</p>
     <div class="demo">
       <%= render "questions/demo", home: true %>
     </div>
-
-    <h3 class="how-it-works">How it works</h3>
+  <div class="how-it-works">
+    <h3>How it works</h3>
     <p>
       For the last
       level I gave the model two tools it can run: <code>run_sql</code>, and <code>search_scenes</code>, which is
@@ -131,24 +114,15 @@ end</code></pre>
       ways to prevent AI agents from tampering with your data:
     </p>
     <ul>
-      <li>send at most 100 rows back;</li>
-      <li>set a 4-second timeout, in a read-only transaction that is always rolled back;</li>
-      <li>most importantly, give the agent a separate database login: a Postgres role that can <code>SELECT</code>
+      <li>Set a 4-second timeout, in a read-only transaction that is always rolled back;</li>
+      <li>Even better, give the agent a separate database login: a Postgres role that can <code>SELECT</code>
         the <code>dialogues</code> and <code>episode_texts</code> tables and nothing else. Postgres itself then
         refuses writes, other tables and file-reading functions, however the SQL is written.</li>
     </ul>
-    <p class="footnote">
-      My first version switched roles on the app's own connection (<code>SET ROLE</code>) and backed it up with a
-      blocklist of dangerous functions and an <code>EXPLAIN</code> check of which tables a query touched. The role
-      switch turned out not to be a boundary: the app logs in as a superuser, and a query can switch itself back
-      with <code>set_config('role', 'none', true)</code>. With its own login there's nothing to switch back to, so
-      the blocklist and the <code>EXPLAIN</code> check went. (This hosted demo runs on a database plan that can't
-      add logins, so here the agent shares the app's login and the read-only transaction is what stops writes.)
-    </p>
-
     <figure class="post__figure">
       <%= render "home/agent_example" %>
     </figure>
+    </div>
   </section>
 
   <section class="post__section" id="takeaways" aria-labelledby="takeaways-title">

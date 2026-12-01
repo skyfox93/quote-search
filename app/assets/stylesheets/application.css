@@ -561,14 +561,14 @@ form:not(.search-box) input[type="submit"] { height: 40px; padding: 0 16px; bord
 .post__section > h2 { margin: 0 0 16px; font-size: 28px; font-weight: 760; letter-spacing: -0.025em; line-height: 1.2; }
 
 /* Each level's live demo: the search page itself, rendered on the homepage. */
+.demo {min-height: 50vh; margin: 2em 0;}
 .demo-frame { display: block; transition: opacity 0.15s; }
 .demo-frame[busy] { opacity: 0.55; }
-.demo { margin: 8px 0 36px; padding: 4px 20px 20px; border: 1px solid var(--border); border-radius: 16px; }
 .demo .search-hero { padding-top: 20px; }
 .demo .quote-list { max-height: 620px; overflow-y: auto; }
-.post__section > .how-it-works { margin: 0 0 12px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--faint); }
-.post__eyebrow { margin: 0 0 6px !important; font: 700 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
-#level-2 .post__eyebrow, #level-3 .post__eyebrow { color: var(--ai); }
+.post__section .how-it-works { padding: 1em; border: 2px solid var(--border); border-radius: 16px;}
+.post__section .how-it-works h3 { margin: 0 0 12px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--faint); }
+.post__eyebrow { text-align:center;font: 700 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ai);}
 .post code { font: 0.86em/1.4 var(--font-mono); padding: 1px 5px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap; }
 .post .code {
   margin: 4px 0 22px; padding: 14px 16px; overflow-x: auto; border-radius: 10px;

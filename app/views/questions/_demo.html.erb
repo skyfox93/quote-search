@@ -2,9 +2,9 @@
 <%# The page body. The homepage renders it too, as that level's live demo: searches load into this frame, %>
 <%# and links to other pages open full pages. On its own page, searches update the URL too. %>
 <turbo-frame id="demo-agent" class="demo-frame"<%= ' data-turbo-action="advance"'.html_safe unless home %>>
-<section class="search-hero<%= " search-hero--compact" if @question.present? %>">
+<section class="search-hero search-hero--compact" if @question.present? %>">
   <% if @question.blank? %>
-    <span class="level-tag">Level 3 · AI agent</span>
+    <span class="level-tag">AI agent</span>
     <h1 class="search-hero__title">Ask a question about the scripts</h1>
     <p class="search-hero__lede">An AI agent writes its own SQL and searches scenes by meaning across 700 transcripts, then answers. You'll see every step it takes.</p>
   <% end %>

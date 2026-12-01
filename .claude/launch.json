@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "rails-3001",
+      "runtimeExecutable": "/bin/bash",
+      "runtimeArgs": ["-c", "export PATH=$HOME/.local/bin:$PATH LANG=en_US.UTF-8 && unset GEM_HOME GEM_PATH RUBYOPT && eval \"$(mise env -s bash)\" && exec bin/rails server -p 3001 -P tmp/pids/server-3001.pid"],
+      "port": 3001
+    },
+    {
+      "name": "next-3001",
+      "runtimeExecutable": "/bin/bash",
+      "runtimeArgs": ["-c", "source $HOME/.nvm/nvm.sh && nvm use 22 >/dev/null && exec npm run dev"],
+      "port": 3001
+    },
+    {
+      "name": "personal-site-8080",
+      "runtimeExecutable": "/bin/bash",
+      "runtimeArgs": ["-c", "cd $HOME/coding/personal_site && exec python3 -m http.server 8080 --bind 127.0.0.1"],
+      "port": 8080
+    }
+  ]
+}
