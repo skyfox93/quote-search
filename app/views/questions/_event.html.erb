@@ -1,5 +1,5 @@
 <%# One step of an agent run (SearchAgent::Event). Used live on /ask and on the landing page. %>
-<% preview_rows = local_assigns.fetch(:preview_rows, 5) %>
+<% preview_rows = local_assigns.fetch(:preview_rows, 10) %>
 <% case event.kind %>
 <% when :sql %>
   <% result = event.result %>
