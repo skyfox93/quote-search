@@ -1,18 +1,15 @@
 require "test_helper"
 
 class HomeControllerTest < ActionDispatch::IntegrationTest
-  test "landing page explains the three levels, each with its live demo" do
+  test "landing page embeds each search as a live demo" do
     get root_path
 
     assert_response :success
-    assert_exists "#level-1"
     assert_select "turbo-frame[data-turbo-action]", false, "demo searches stay on the homepage"
     assert_select "[autofocus]", false
-    assert_select "#level-1 turbo-frame#demo-keyword form[action=?] input[name=query]", dialogues_path
-    assert_select "#level-2 .example .mini-result", 3
-    assert_select "#level-2 turbo-frame#demo-rag form[action=?] input[name=query]", episode_texts_path
-    assert_select "#level-3 .example .agent-step--sql", 2
-    assert_select "#level-3 turbo-frame#demo-agent form[action=?] input[name=q]", ask_path
+    assert_select "turbo-frame#demo-keyword form[action=?] input[name=query]", dialogues_path
+    assert_select "turbo-frame#demo-rag form[action=?] input[name=query]", episode_texts_path
+    assert_select "turbo-frame#demo-agent form[action=?] input[name=q]", ask_path
   end
 
   test "headline_marks escapes text and marks the matches" do

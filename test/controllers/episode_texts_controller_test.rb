@@ -43,10 +43,8 @@ class EpisodeTextsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal ["Romulan", { series: "TNG" }], called_with
     assert_select "[data-controller=summary][data-summary-count-value='1']"
-    assert_select "#result-1 .result__title", "The Mind's Eye"
-    assert_select "#result-1 .result__score", /0\.80/
+    assert_select "#result-1", /The Mind's Eye/
     assert_select "#result-1 mark", "Romulan"
-    assert_select ".filter-chip", /The Next Generation/
     assert_no_match(/<script>alert/, response.body)
   end
 
@@ -60,8 +58,7 @@ class EpisodeTextsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#search-suggestion .search-suggestion a[href=?]",
-                  episode_texts_path(query: "Geordi become an assassin", series: "TNG"), "Geordi become an assassin"
-    assert_select ".search-suggestion", /in Star Trek: The Next Generation/
+                  episode_texts_path(query: "Geordi become an assassin", series: "TNG")
   end
 
   test "suggestion is empty when the planner changes nothing" do

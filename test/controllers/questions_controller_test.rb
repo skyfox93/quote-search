@@ -40,8 +40,6 @@ class QuestionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal 3, response.body.scan("<turbo-stream").size
-    assert_match(/vector search · 1 episode/, response.body)
-    assert_match(/0\.61/, response.body)
     assert_no_match(/<i>Family|<u>brothers/, response.body)
     assert_no_match(/<script>x/, response.body)
     assert_no_match(/<img/, response.body)

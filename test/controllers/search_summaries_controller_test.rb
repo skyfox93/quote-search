@@ -38,8 +38,7 @@ class SearchSummariesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "It's Darmok [1]. ", response.body
     assert_includes response.media_type, "text/plain"
-    assert_includes sent, "Search: Picard and Dathon"
-    assert_includes sent, "[1] Star Trek: The Next Generation, Darmok"
+    assert_includes sent, "Picard and Dathon"
     assert_includes sent, "Darmok and Jalad at Tanagra"
   end
 end

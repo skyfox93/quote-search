@@ -5,25 +5,33 @@ class EpisodeChunkTest < ActiveSupport::TestCase
     assert_no_match(/episode_texts/, EpisodeChunk.filtered({}).to_sql)
   end
 
-  test "filters use the episode_texts columns" do
-    sql = EpisodeChunk.filtered(series: "TNG", season: 4, episode_number: 24).to_sql
-    assert_match(/"episode_texts"."series" = 'TNG'/, sql)
-    assert_match(/"episode_texts"."season" = 4/, sql)
-    assert_match(/"episode_texts"."episode_number" = 24/, sql)
+  def chunk_in(title:, series: "TNG", season: nil, episode_number: nil)
+    episode = EpisodeText.create!(series: series, episode: "episode #{title}", title: title, season: season, episode_number: episode_number, text: "x")
+    episode.episode_chunks.create!(position: 0, content: "x")
+  end
+
+  test "filters match on the episode's series, season, number and title" do
+    wanted = chunk_in(title: "The Mind's Eye", season: 4, episode_number: 24)
+    chunk_in(title: "Other season", season: 5, episode_number: 24)
+    chunk_in(title: "Other series", series: "DS9", season: 4, episode_number: 24)
+
+    assert_equal [wanted], EpisodeChunk.filtered(series: "TNG", season: 4, episode_number: 24).to_a
+    assert_equal [wanted], EpisodeChunk.filtered(title: "mind's eye").to_a
   end
 
   test "SQL in filter values is quoted, not executed" do
+    chunk_in(title: "Darmok")
     attack = "TNG'; DROP TABLE episode_chunks; --"
-    sql = EpisodeChunk.filtered(series: attack, title: attack).to_sql
 
-    assert_includes sql, "'TNG''; DROP TABLE episode_chunks; --'"
-    assert_includes sql, "ILIKE '%TNG''; DROP TABLE episode\\_chunks; --%'"
-    assert_nothing_raised { EpisodeChunk.filtered(series: attack, title: attack).to_a }
+    assert_empty EpisodeChunk.filtered(series: attack, title: attack).to_a
+    assert EpisodeChunk.exists?
   end
 
   test "LIKE wildcards in titles match literally" do
-    sql = EpisodeChunk.filtered(title: "100%_done").to_sql
-    assert_includes sql, "'%100\\%\\_done%'"
+    literal = chunk_in(title: "100%_done")
+    chunk_in(title: "100 percent, done")
+
+    assert_equal [literal], EpisodeChunk.filtered(title: "100%_done").to_a
   end
 
   # A scene of `n` lines, each "NAME: ..." about 40 characters long.
