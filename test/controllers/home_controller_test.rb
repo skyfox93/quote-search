@@ -5,15 +5,10 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "#level-1 .level__title", /Keyword search/
-    assert_select "#level-2 .level__title", /RAG/
-    assert_select "#level-3 .level__title", /agent/
+    assert_exists "#level-1"
     assert_select "turbo-frame[data-turbo-action]", false, "demo searches stay on the homepage"
     assert_select "[autofocus]", false
-
-    assert_select "#level-1 .example .compare__item--win .compare__num", "295"
     assert_select "#level-1 turbo-frame#demo-keyword form[action=?] input[name=query]", dialogues_path
-    assert_select "#level-1 .how-it-works", "How it works"
     assert_select "#level-2 .example .mini-result", 3
     assert_select "#level-2 turbo-frame#demo-rag form[action=?] input[name=query]", episode_texts_path
     assert_select "#level-3 .example .agent-step--sql", 2

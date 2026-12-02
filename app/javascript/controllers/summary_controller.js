@@ -1,21 +1,33 @@
 import { Controller } from "@hotwired/stimulus"
+import { renderMarkdown } from "markdown"
 
-// Streams the AI summary of a search into the page as it's written, with a
-// small subset of markdown: paragraphs, "-" / "1." lists, **bold**, *italic*
-// and `code`. The answer is untrusted model output, so it is never parsed as
-// HTML: every element is built with the DOM API and all text goes in as text
-// nodes. "[2]" citations become links to the results.
+// Streams the AI summary of a search into the page as it's written.
 export default class extends Controller {
   static targets = ["output"]
   static values = { url: String, count: Number }
 
   connect() {
     this.abort = new AbortController()
+    this.onCitationClick = (event) => {
+      const citation = event.target.closest?.("a.cite")
+      const number = citation?.getAttribute("href")?.match(/^#result-(\d+)$/)?.[1]
+      if (!number) return
+
+      const target = document.getElementById(`result-${number}`)
+      if (!target) return
+      event.preventDefault()
+      target.scrollIntoView({ behavior: "smooth", block: "start" })
+      target.classList.remove("is-flashing")
+      void target.offsetWidth
+      target.classList.add("is-flashing")
+    }
+    this.outputTarget.addEventListener("click", this.onCitationClick)
     this.load()
   }
 
   disconnect() {
     this.abort.abort()
+    this.outputTarget.removeEventListener("click", this.onCitationClick)
   }
 
   async load() {
@@ -49,66 +61,28 @@ export default class extends Controller {
     }
   }
 
-  // Blocks are separated by blank lines; a block whose lines all start with
-  // "- ", "* " or "1. " is a list. While streaming, an unfinished **bold**
-  // shows as typed until its closing marker arrives.
   render(text) {
-    const blocks = text.trim().split(/\n\s*\n/).filter((block) => block.trim())
-    const nodes = blocks.map((block) => {
-      const lines = block.split("\n").filter((line) => line.trim())
-      const bullet = /^\s*(?:[-*•]|\d+[.)])\s+/
-      if (lines.every((line) => bullet.test(line))) {
-        const list = document.createElement(/^\s*\d/.test(lines[0]) ? "ol" : "ul")
-        for (const line of lines) {
-          const item = document.createElement("li")
-          item.append(...this.inline(line.replace(bullet, "")))
-          list.append(item)
-        }
-        return list
-      }
+    let content
+    try {
+      content = renderMarkdown(text, { citationCount: this.countValue })
+    } catch (error) {
+      console.error("Markdown rendering failed; showing plain text", error)
+      content = this.plainText(text)
+    }
+    this.outputTarget.replaceChildren(content)
+  }
+
+  // Fallback when markdown parsing fails: one <p> per blank-line-separated block,
+  // set via textContent so nothing is interpreted as HTML.
+  plainText(text) {
+    const fragment = document.createDocumentFragment()
+    for (const block of text.split(/\n\s*\n/)) {
+      if (!block.trim()) continue
       const paragraph = document.createElement("p")
-      paragraph.append(...this.inline(lines.join(" ").replace(/^#+\s+/, "")))
-      return paragraph
-    })
-    this.outputTarget.replaceChildren(...(nodes.length ? nodes : [document.createElement("p")]))
-  }
-
-  // **bold**, *italic* / _italic_, `code` and [n] citations, as DOM nodes.
-  inline(text) {
-    const pattern = /(\*\*[^*\n]+\*\*|__[^_\n]+__|`[^`\n]+`|\*[^*\s][^*\n]*\*|(?<!\w)_[^_\s][^_\n]*_(?!\w)|\[\d+\])/
-    return text.split(pattern).filter(Boolean).map((part) => {
-      const number = Number(part.match(/^\[(\d+)\]$/)?.[1])
-      if (number >= 1 && number <= this.countValue) return this.citation(number)
-      const styled = [[/^\*\*(.+)\*\*$/, "strong"], [/^__(.+)__$/, "strong"], [/^`(.+)`$/, "code"],
-                      [/^\*(.+)\*$/, "em"], [/^_(.+)_$/, "em"]]
-      for (const [regex, tag] of styled) {
-        const match = part.match(regex)
-        if (match) {
-          const element = document.createElement(tag)
-          element.append(...(tag === "code" ? [document.createTextNode(match[1])] : this.inline(match[1])))
-          return element
-        }
-      }
-      return document.createTextNode(part)
-    })
-  }
-
-  citation(number) {
-    const link = document.createElement("a")
-    link.href = `#result-${number}`
-    link.className = "cite"
-    link.textContent = number
-    link.setAttribute("aria-label", `Result ${number}`)
-    link.addEventListener("click", (event) => {
-      const target = document.getElementById(`result-${number}`)
-      if (!target) return
-      event.preventDefault()
-      target.scrollIntoView({ behavior: "smooth", block: "start" })
-      target.classList.remove("is-flashing")
-      void target.offsetWidth // restart the animation
-      target.classList.add("is-flashing")
-    })
-    return link
+      paragraph.textContent = block.trim()
+      fragment.append(paragraph)
+    }
+    return fragment
   }
 
   fail(partial) {

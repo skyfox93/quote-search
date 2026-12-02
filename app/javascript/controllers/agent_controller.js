@@ -1,15 +1,29 @@
 import { Controller } from "@hotwired/stimulus"
+import { renderMarkdown } from "markdown"
 
 // Runs the SQL agent for a question and shows each step as it arrives.
 // The server streams complete <turbo-stream> elements (rendered and escaped
 // by Rails partials); each one is handed to Turbo as soon as it is complete.
 export default class extends Controller {
-  static targets = ["status", "statusText"]
+  static targets = ["status", "statusText", "answer"]
   static values = { url: String }
 
   connect() {
     this.abort = new AbortController()
     this.run()
+  }
+
+  // The answer step arrives as plain paragraphs (simple_format) with the raw
+  // text in data-markdown; render it as markdown once it's in the page. If
+  // parsing fails, the server-rendered paragraphs stay as they are.
+  answerTargetConnected(element) {
+    const text = element.dataset.markdown
+    if (!text) return
+    try {
+      element.replaceChildren(renderMarkdown(text))
+    } catch (error) {
+      console.error("Markdown rendering failed; keeping plain text", error)
+    }
   }
 
   disconnect() {
